@@ -112,7 +112,7 @@ const RouterBasedConfig = (props) => {
   const [filterSidebarWidth, setFilterSidebarWidth] = React.useState(() => {
     const storedWidth = localStorage?.getItem(FILTER_SIDEBAR_WIDTH_STORAGE_KEY)
     if (!storedWidth) {
-      return FILTER_SIDEBAR_MIN_WIDTH
+      return null
     }
     return clampFilterSidebarWidth(storedWidth)
   })

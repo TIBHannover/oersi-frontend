@@ -40,6 +40,7 @@ const defaultConfig = {
   filterSidebarMinWidth: 280,
   onChangeFilterSidebarWidth: jest.fn(),
   isFilterViewOpen: true,
+  isDesktopViewport: true,
 }
 
 describe("Search ==> Test UI", () => {
@@ -97,20 +98,11 @@ describe("Search ==> Test UI", () => {
   })
 
   it("Search : should not render resize handle on mobile", () => {
-    Object.defineProperty(window, "matchMedia", {
-      writable: true,
-      value: jest.fn().mockImplementation((query) => ({
-        matches: query === "(min-width: 768px)" ? false : true,
-        media: query,
-        onchange: null,
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
-        dispatchEvent: jest.fn(),
-      })),
-    })
     render(
       <MemoryRouter>
-        <SearchIndexFrontendConfigContext.Provider value={defaultConfig}>
+        <SearchIndexFrontendConfigContext.Provider
+          value={{...defaultConfig, isDesktopViewport: false}}
+        >
           <Search />
         </SearchIndexFrontendConfigContext.Provider>
       </MemoryRouter>
@@ -118,5 +110,18 @@ describe("Search ==> Test UI", () => {
     expect(
       screen.queryByRole("button", {name: "resize filter sidebar"})
     ).not.toBeInTheDocument()
+  })
+
+  it("Search : should use default-width class when no custom sidebar width is set", () => {
+    const {container} = render(
+      <MemoryRouter>
+        <SearchIndexFrontendConfigContext.Provider
+          value={{...defaultConfig, filterSidebarWidth: null}}
+        >
+          <Search />
+        </SearchIndexFrontendConfigContext.Provider>
+      </MemoryRouter>
+    )
+    expect(container.querySelector(".filter-sidebar-default-width")).toBeInTheDocument()
   })
 })

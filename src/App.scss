@@ -199,6 +199,22 @@ a:not(:hover) {
   }
 }
 @include media-breakpoint-up(md) {
+  // Configurable default filter widths (override in style-override.css).
+  // Example:
+  // :root {
+  //   --filter-sidebar-initial-width-md: 28%;
+  //   --filter-sidebar-initial-width-xxl: 18%;
+  // }
+  .filter-sidebar.filter-sidebar-default-width {
+    width: var(--filter-sidebar-initial-width-md, 290px);
+    flex: 0 0 var(--filter-sidebar-initial-width-md, 290px);
+  }
+  @include media-breakpoint-up(xxl) {
+    .filter-sidebar.filter-sidebar-default-width {
+      width: var(--filter-sidebar-initial-width-xxl, 310px);
+      flex: 0 0 var(--filter-sidebar-initial-width-xxl, 310px);
+    }
+  }
   .filter-sidebar-resize-handle {
     display: block;
     width: 0.5rem;

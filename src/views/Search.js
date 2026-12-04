@@ -31,7 +31,9 @@ const Search = () => {
   const filterSidebarWidth =
     frontendConfig.filterSidebarWidth ?? frontendConfig.filterSidebarMinWidth ?? 280
   const filterSidebarStyle =
-    isDesktopViewport && frontendConfig.isFilterViewOpen
+    isDesktopViewport &&
+    frontendConfig.isFilterViewOpen &&
+    frontendConfig.filterSidebarWidth != null
       ? {
           width: `${filterSidebarWidth}px`,
           flex: `0 0 ${filterSidebarWidth}px`,
@@ -116,7 +118,12 @@ const Search = () => {
       return
     }
     event.preventDefault()
-    frontendConfig.onChangeFilterSidebarWidth(filterSidebarWidth + delta)
+    const measuredSidebarWidth = sidebarRef.current?.getBoundingClientRect()?.width
+    const currentSidebarWidth =
+      typeof measuredSidebarWidth === "number" && measuredSidebarWidth > 0
+        ? measuredSidebarWidth
+        : filterSidebarWidth
+    frontendConfig.onChangeFilterSidebarWidth(currentSidebarWidth + delta)
   }
 
   return (
@@ -131,6 +138,9 @@ const Search = () => {
           ref={sidebarRef}
           className={
             "filter-sidebar z-1 p-0 bg-body" +
+            (frontendConfig.filterSidebarWidth == null
+              ? " filter-sidebar-default-width"
+              : "") +
             (frontendConfig.isFilterViewOpen ? "" : " closed") +
             (isResizingFilterSidebar ? " resizing" : "")
           }
