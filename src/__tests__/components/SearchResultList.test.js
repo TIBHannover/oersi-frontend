@@ -1,6 +1,6 @@
 import React from "react"
 import SearchResultList from "../../components/SearchResultList"
-import {render} from "@testing-library/react"
+import {render, screen} from "@testing-library/react"
 import {SearchIndexFrontendConfigContext} from "../../helpers/use-context"
 import {MemoryRouter} from "react-router"
 import {getDefaultSearchConfiguration} from "../helpers/test-helpers"
@@ -31,7 +31,7 @@ jest.mock("react-i18next", () => ({
 
 describe("SearchResultList ==> Test UI  ", () => {
   it("SearchResultList : should render correctly", () => {
-    render(
+    const {container} = render(
       <MemoryRouter>
         <SearchIndexFrontendConfigContext.Provider
           value={{
@@ -43,5 +43,7 @@ describe("SearchResultList ==> Test UI  ", () => {
         </SearchIndexFrontendConfigContext.Provider>
       </MemoryRouter>
     )
+    expect(container.querySelector(".search-result-grid")).toBeInTheDocument()
+    expect(screen.getByLabelText("pagination navigation")).toBeInTheDocument()
   })
 })

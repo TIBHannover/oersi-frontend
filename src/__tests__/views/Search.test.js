@@ -2,7 +2,7 @@ import React from "react"
 import searchConfiguration from "../../config/SearchConfiguration"
 import {SearchIndexFrontendConfigContext} from "../../helpers/use-context"
 import Search from "../../views/Search"
-import {render, screen} from "@testing-library/react"
+import {fireEvent, render, screen} from "@testing-library/react"
 import {MemoryRouter} from "react-router"
 
 jest.mock("../../components/ResultStats", () => () => <div className="stats" />)
@@ -36,6 +36,10 @@ const defaultConfig = {
   PUBLIC_URL: "https://some.url",
   FEATURES: {},
   searchConfiguration: searchConfiguration,
+  filterSidebarWidth: 320,
+  filterSidebarMinWidth: 280,
+  onChangeFilterSidebarWidth: jest.fn(),
+  isFilterViewOpen: true,
 }
 
 describe("Search ==> Test UI", () => {
@@ -59,5 +63,60 @@ describe("Search ==> Test UI", () => {
       </MemoryRouter>
     )
     expect(screen.queryByLabelText("results", {})).toBeInTheDocument()
+  })
+
+  it("Search : should allow keyboard resize on desktop", async () => {
+    const onChangeFilterSidebarWidth = jest.fn()
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: jest.fn().mockImplementation((query) => ({
+        matches: query === "(min-width: 768px)",
+        media: query,
+        onchange: null,
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+        dispatchEvent: jest.fn(),
+      })),
+    })
+    render(
+      <MemoryRouter>
+        <SearchIndexFrontendConfigContext.Provider
+          value={{
+            ...defaultConfig,
+            onChangeFilterSidebarWidth: onChangeFilterSidebarWidth,
+          }}
+        >
+          <Search />
+        </SearchIndexFrontendConfigContext.Provider>
+      </MemoryRouter>
+    )
+    fireEvent.keyDown(screen.getByRole("button", {name: "resize filter sidebar"}), {
+      key: "ArrowRight",
+    })
+    expect(onChangeFilterSidebarWidth).toHaveBeenCalledWith(336)
+  })
+
+  it("Search : should not render resize handle on mobile", () => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: jest.fn().mockImplementation((query) => ({
+        matches: query === "(min-width: 768px)" ? false : true,
+        media: query,
+        onchange: null,
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+        dispatchEvent: jest.fn(),
+      })),
+    })
+    render(
+      <MemoryRouter>
+        <SearchIndexFrontendConfigContext.Provider value={defaultConfig}>
+          <Search />
+        </SearchIndexFrontendConfigContext.Provider>
+      </MemoryRouter>
+    )
+    expect(
+      screen.queryByRole("button", {name: "resize filter sidebar"})
+    ).not.toBeInTheDocument()
   })
 })
