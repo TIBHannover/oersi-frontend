@@ -136,7 +136,7 @@ describe("Search ==> Test UI", () => {
 
     renderSearch({isDesktopViewport: undefined})
     expect(
-      screen.queryByRole("button", {name: "resize filter sidebar"})
+      screen.getByRole("button", {name: "resize filter sidebar"})
     ).toBeInTheDocument()
   })
 
