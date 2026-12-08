@@ -1,7 +1,5 @@
 import React from "react"
 import {useHits, useHitsPerPage, usePagination} from "react-instantsearch"
-import Col from "react-bootstrap/Col"
-import Row from "react-bootstrap/Row"
 
 import Card from "./Card"
 import {SearchIndexFrontendConfigContext} from "../helpers/use-context"
@@ -21,13 +19,13 @@ const SearchResultList = () => {
   })
   return (
     <>
-      <Row xs={1} sm={2} md={3} xl={4} xxl={4} className="g-2">
+      <div className="search-result-grid">
         {items.map((item) => (
-          <Col key={item.objectID}>
+          <div className="search-result-grid-item" key={item.objectID}>
             <Card {...item} _id={item.objectID} />
-          </Col>
+          </div>
         ))}
-      </Row>
+      </div>
       <PageControl
         page={paginationApi.currentRefinement + 1}
         total={paginationApi.nbHits}

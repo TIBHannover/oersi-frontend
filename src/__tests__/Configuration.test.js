@@ -7,6 +7,10 @@ import {getDefaultSearchConfiguration} from "./helpers/test-helpers"
 import {SearchIndexFrontendConfigContext} from "../helpers/use-context"
 import {act, render, screen} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import {
+  getSearchkitClient,
+  getSearchkitRouting,
+} from "../config/SearchkitConfiguration"
 
 i18n.use(initReactI18next).init({
   lng: "en",
@@ -23,8 +27,8 @@ jest.mock("react-instantsearch", () => ({
   InstantSearch: ({children}) => <div data-testid="InstantSearch">{children}</div>,
 }))
 jest.mock("../config/SearchkitConfiguration", () => ({
-  getSearchkitClient: () => ({}),
-  getSearchkitRouting: () => ({}),
+  getSearchkitClient: jest.fn(() => ({})),
+  getSearchkitRouting: jest.fn(() => ({})),
 }))
 
 const defaultConfig = {
@@ -46,14 +50,13 @@ const defaultConfig = {
 window["runTimeConfig"] = defaultConfig
 
 beforeEach(() => {
+  jest.clearAllMocks()
   Object.defineProperty(window, "matchMedia", {
     writable: true,
     value: jest.fn().mockImplementation((query) => ({
       matches: false,
       media: query,
       onchange: null,
-      addListener: jest.fn(), // deprecated
-      removeListener: jest.fn(), // deprecated
       addEventListener: jest.fn(),
       removeEventListener: jest.fn(),
       dispatchEvent: jest.fn(),
@@ -126,6 +129,31 @@ describe("Configuration ==> Test UI  ", () => {
       </>
     )
   }
+  const SidebarWidthTest = () => {
+    const frontendConfig = React.useContext(SearchIndexFrontendConfigContext)
+    return (
+      <>
+        <div aria-label="sidebar-width">{frontendConfig.filterSidebarWidth}</div>
+        <button
+          aria-label="resize-sidebar"
+          onClick={() => frontendConfig.onChangeFilterSidebarWidth(350)}
+        />
+      </>
+    )
+  }
+  const ResponsiveFilterViewTest = () => {
+    const frontendConfig = React.useContext(SearchIndexFrontendConfigContext)
+    return (
+      <>
+        <div aria-label="viewport-size">
+          {frontendConfig.isDesktopViewport ? "desktop" : "mobile"}
+        </div>
+        <div aria-label="filter-view-state">
+          {frontendConfig.isFilterViewOpen ? "open" : "closed"}
+        </div>
+      </>
+    )
+  }
   const testColor = async (
     config,
     isDarkModePreferred,
@@ -138,8 +166,6 @@ describe("Configuration ==> Test UI  ", () => {
         matches: isDarkModePreferred,
         media: query,
         onchange: null,
-        addListener: jest.fn(), // deprecated
-        removeListener: jest.fn(), // deprecated
         addEventListener: jest.fn(),
         removeEventListener: jest.fn(),
         dispatchEvent: jest.fn(),
@@ -199,6 +225,112 @@ describe("Configuration ==> Test UI  ", () => {
       true,
       "LIGHT"
     )
+  })
+
+  it("Configuration : should initialize sidebar width from storage", async () => {
+    localStorage.setItem("td-filter-sidebar-width", "420")
+    window["runTimeConfig"] = {
+      ...defaultConfig,
+      GENERAL_CONFIGURATION: {search: getDefaultSearchConfiguration()},
+    }
+    render(
+      <I18nextProvider i18n={i18n}>
+        <SearchIndexFrontendConfigContext.Provider value={window["runTimeConfig"]}>
+          <Configuration>
+            <SidebarWidthTest />
+          </Configuration>
+        </SearchIndexFrontendConfigContext.Provider>
+      </I18nextProvider>
+    )
+    expect(screen.getByLabelText("sidebar-width")).toHaveTextContent("420")
+    localStorage.removeItem("td-filter-sidebar-width")
+  })
+
+  it("Configuration : should persist resized sidebar width", async () => {
+    window["runTimeConfig"] = {
+      ...defaultConfig,
+      GENERAL_CONFIGURATION: {search: getDefaultSearchConfiguration()},
+    }
+    render(
+      <I18nextProvider i18n={i18n}>
+        <SearchIndexFrontendConfigContext.Provider value={window["runTimeConfig"]}>
+          <Configuration>
+            <SidebarWidthTest />
+          </Configuration>
+        </SearchIndexFrontendConfigContext.Provider>
+      </I18nextProvider>
+    )
+    await userEvent.click(screen.getByRole("button", {name: "resize-sidebar"}))
+    expect(localStorage.getItem("td-filter-sidebar-width")).toBe("350")
+    expect(screen.getByLabelText("sidebar-width")).toHaveTextContent("350")
+    localStorage.removeItem("td-filter-sidebar-width")
+  })
+
+  it("Configuration : should not recreate search client while resizing sidebar", async () => {
+    window["runTimeConfig"] = {
+      ...defaultConfig,
+      GENERAL_CONFIGURATION: {search: getDefaultSearchConfiguration()},
+    }
+    render(
+      <I18nextProvider i18n={i18n}>
+        <SearchIndexFrontendConfigContext.Provider value={window["runTimeConfig"]}>
+          <Configuration>
+            <SidebarWidthTest />
+          </Configuration>
+        </SearchIndexFrontendConfigContext.Provider>
+      </I18nextProvider>
+    )
+    const searchClientCalls = getSearchkitClient.mock.calls.length
+    const routingCalls = getSearchkitRouting.mock.calls.length
+    await userEvent.click(screen.getByRole("button", {name: "resize-sidebar"}))
+    expect(screen.getByLabelText("sidebar-width")).toHaveTextContent("350")
+    expect(getSearchkitClient).toHaveBeenCalledTimes(searchClientCalls)
+    expect(getSearchkitRouting).toHaveBeenCalledTimes(routingCalls)
+    localStorage.removeItem("td-filter-sidebar-width")
+  })
+
+  it("Configuration : should keep filter state while viewport changes", async () => {
+    const mediaQueryListeners = {}
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: jest.fn().mockImplementation((query) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addEventListener: jest.fn((eventName, callback) => {
+          if (eventName === "change") {
+            mediaQueryListeners[query] = callback
+          }
+        }),
+        removeEventListener: jest.fn((eventName) => {
+          if (eventName === "change") {
+            delete mediaQueryListeners[query]
+          }
+        }),
+        dispatchEvent: jest.fn(),
+      })),
+    })
+    window["runTimeConfig"] = {
+      ...defaultConfig,
+      GENERAL_CONFIGURATION: {search: getDefaultSearchConfiguration()},
+    }
+
+    render(
+      <I18nextProvider i18n={i18n}>
+        <SearchIndexFrontendConfigContext.Provider value={window["runTimeConfig"]}>
+          <Configuration>
+            <ResponsiveFilterViewTest />
+          </Configuration>
+        </SearchIndexFrontendConfigContext.Provider>
+      </I18nextProvider>
+    )
+
+    expect(screen.getByLabelText("viewport-size")).toHaveTextContent("desktop")
+    expect(screen.getByLabelText("filter-view-state")).toHaveTextContent("open")
+
+    act(() => mediaQueryListeners["(max-width: 768px)"]?.({matches: true}))
+    expect(screen.getByLabelText("viewport-size")).toHaveTextContent("mobile")
+    expect(screen.getByLabelText("filter-view-state")).toHaveTextContent("open")
   })
 
   it("Configuration : should render without crashing for undefined elasticsearch", async () => {

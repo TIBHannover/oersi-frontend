@@ -1,4 +1,4 @@
-import React, {useCallback, useMemo, useState} from "react"
+import React, {useCallback, useEffect, useMemo, useState} from "react"
 import {BrowserRouter} from "react-router"
 import prepareSearchConfiguration from "./config/SearchConfiguration"
 import {
@@ -10,8 +10,43 @@ import {InstantSearch} from "react-instantsearch"
 
 import {concatPaths} from "./helpers/helpers"
 
+const FILTER_SIDEBAR_WIDTH_STORAGE_KEY = "td-filter-sidebar-width"
+const FILTER_SIDEBAR_MIN_WIDTH = 280
+const FILTER_SIDEBAR_MAX_WIDTH = 640
+
+function clampFilterSidebarWidth(width) {
+  const parsedWidth = Number(width)
+  if (!Number.isFinite(parsedWidth)) {
+    return FILTER_SIDEBAR_MIN_WIDTH
+  }
+  return Math.min(
+    FILTER_SIDEBAR_MAX_WIDTH,
+    Math.max(FILTER_SIDEBAR_MIN_WIDTH, parsedWidth)
+  )
+}
+
 const useMediaQuery = (query) => {
-  const [matches] = useState(window?.matchMedia(query).matches)
+  const [matches, setMatches] = useState(
+    typeof window !== "undefined" ? window?.matchMedia(query).matches : false
+  )
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return
+    }
+
+    const mediaQueryList = window.matchMedia(query)
+    const onMediaQueryChange = (event) => {
+      setMatches(event.matches)
+    }
+
+    setMatches(mediaQueryList.matches)
+    mediaQueryList.addEventListener?.("change", onMediaQueryChange)
+    return () => {
+      mediaQueryList.removeEventListener?.("change", onMediaQueryChange)
+    }
+  }, [query])
+
   return matches
 }
 
@@ -61,6 +96,7 @@ const RouterBasedConfig = (props) => {
     ? GENERAL_CONFIGURATION.TRACK_TOTAL_HITS
     : true
   const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)")
+  const isMobileViewport = useMediaQuery("(max-width: 768px)")
   const changeThemeColorMode = useCallback(
     (mode) => {
       const newMode =
@@ -72,8 +108,17 @@ const RouterBasedConfig = (props) => {
   const [colorMode, setColorMode] = useState(initializeColorMode())
   const isDarkMode =
     "dark" === colorMode || (colorMode === "auto" && prefersDarkMode)
-  const [isFilterViewOpen, setFilterViewOpen] = React.useState(
-    !useMediaQuery("(max-width: 768px)")
+  const [isFilterViewOpen, setFilterViewOpen] = React.useState(!isMobileViewport)
+  const [filterSidebarWidth, setFilterSidebarWidth] = React.useState(() => {
+    const storedWidth = localStorage?.getItem(FILTER_SIDEBAR_WIDTH_STORAGE_KEY)
+    if (!storedWidth) {
+      return null
+    }
+    return clampFilterSidebarWidth(storedWidth)
+  })
+  const searchConfiguration = useMemo(
+    () => prepareSearchConfiguration(GENERAL_CONFIGURATION),
+    [GENERAL_CONFIGURATION]
   )
 
   function initializeColorMode() {
@@ -97,6 +142,11 @@ const RouterBasedConfig = (props) => {
       localStorage?.setItem("td-color-theme", mode)
       setColorMode(mode)
     }
+    function updateFilterSidebarWidth(width) {
+      const newWidth = clampFilterSidebarWidth(width)
+      setFilterSidebarWidth(newWidth)
+      localStorage?.setItem(FILTER_SIDEBAR_WIDTH_STORAGE_KEY, String(newWidth))
+    }
     return {
       ...{
         colorMode: colorMode,
@@ -106,11 +156,16 @@ const RouterBasedConfig = (props) => {
           changeThemeColorMode(mode)
         },
         isFilterViewOpen: isFilterViewOpen,
+        isDesktopViewport: !isMobileViewport,
         onCloseFilterView: () => setFilterViewOpen(false),
-        onToggleFilterViewOpen: () => setFilterViewOpen(!isFilterViewOpen),
+        onToggleFilterViewOpen: () => setFilterViewOpen((prev) => !prev),
+        filterSidebarWidth: filterSidebarWidth,
+        filterSidebarMinWidth: FILTER_SIDEBAR_MIN_WIDTH,
+        filterSidebarMaxWidth: FILTER_SIDEBAR_MAX_WIDTH,
+        onChangeFilterSidebarWidth: updateFilterSidebarWidth,
       },
       ...GENERAL_CONFIGURATION,
-      searchConfiguration: prepareSearchConfiguration(GENERAL_CONFIGURATION),
+      searchConfiguration: searchConfiguration,
       routes: ROUTES,
       backend: {
         detailsBaseUrl: BACKEND_RESOURCE_DETAILS_URL,
@@ -125,7 +180,10 @@ const RouterBasedConfig = (props) => {
     colorMode,
     changeThemeColorMode,
     isDarkMode,
+    isMobileViewport,
     isFilterViewOpen,
+    filterSidebarWidth,
+    searchConfiguration,
     BACKEND_SEARCH_API_URL,
     ELASTIC_SEARCH_INDEX_NAME,
   ])
@@ -134,22 +192,22 @@ const RouterBasedConfig = (props) => {
     () =>
       getSearchkitClient(
         BACKEND_SEARCH_API_URL,
-        frontendConfig.searchConfiguration,
+        searchConfiguration,
         trackTotalHits
       ),
-    [BACKEND_SEARCH_API_URL, frontendConfig.searchConfiguration, trackTotalHits]
+    [BACKEND_SEARCH_API_URL, searchConfiguration, trackTotalHits]
   )
   const searchkitRouting = useMemo(
     () =>
       getSearchkitRouting(
         ELASTIC_SEARCH_INDEX_NAME,
-        frontendConfig.searchConfiguration,
+        searchConfiguration,
         frontendConfig.NR_OF_RESULT_PER_PAGE
       ),
     [
       ELASTIC_SEARCH_INDEX_NAME,
       frontendConfig.NR_OF_RESULT_PER_PAGE,
-      frontendConfig.searchConfiguration,
+      searchConfiguration,
     ]
   )
 
