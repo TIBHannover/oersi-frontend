@@ -166,12 +166,80 @@ a:not(:hover) {
   overflow-x: hidden;
   transition: all 0.3s ease-out;
 }
+.search-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 0.5rem;
+}
+.search-result-grid-item {
+  min-width: 0;
+}
+.search-results-column {
+  min-width: 0;
+  flex: 1 1 0;
+}
+.filter-sidebar.resizing {
+  transition: none;
+}
+.filter-sidebar-resize-handle {
+  display: none;
+}
 @include media-breakpoint-down(md) {
+  .filter-sidebar {
+    position: fixed;
+    inset: 4rem 0 0 0;
+    height: calc(100vh - 4rem);
+    width: 100%;
+    min-width: 0;
+    z-index: 1040;
+  }
   .filter-sidebar.closed {
+    display: none;
     height: 0;
   }
 }
 @include media-breakpoint-up(md) {
+  // Configurable default filter widths (override in style-override.css).
+  // Example:
+  // :root {
+  //   --filter-sidebar-initial-width-md: 28%;
+  //   --filter-sidebar-initial-width-xxl: 18%;
+  // }
+  .filter-sidebar.filter-sidebar-default-width {
+    width: var(--filter-sidebar-initial-width-md, 290px);
+    flex: 0 0 var(--filter-sidebar-initial-width-md, 290px);
+  }
+  @include media-breakpoint-up(xxl) {
+    .filter-sidebar.filter-sidebar-default-width {
+      width: var(--filter-sidebar-initial-width-xxl, 310px);
+      flex: 0 0 var(--filter-sidebar-initial-width-xxl, 310px);
+    }
+  }
+  .filter-sidebar-resize-handle {
+    display: block;
+    width: 0.5rem;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: default;
+    position: relative;
+    touch-action: none;
+  }
+  .filter-sidebar-resize-handle:hover,
+  .filter-sidebar-resize-handle:active {
+    cursor: ew-resize;
+  }
+  .filter-sidebar-resize-handle::before {
+    content: "";
+    position: absolute;
+    inset: 0.25rem 0.1rem;
+    border-radius: 0.25rem;
+    background-color: var(--bs-border-color);
+  }
+  .filter-sidebar-resize-handle:hover::before,
+  .filter-sidebar-resize-handle:focus-visible::before {
+    background-color: var(--bs-primary);
+  }
   .filter-sidebar.closed {
     min-width: 0;
     width: 0;
