@@ -75,6 +75,17 @@ describe("Search ==> Test UI", () => {
     ).not.toBeInTheDocument()
   })
 
+  it("Search : should keep default-width class when hidden without custom width", () => {
+    const {container} = renderSearch({
+      isFilterViewOpen: false,
+      filterSidebarWidth: null,
+    })
+    expect(container.querySelector(".filter-sidebar")).toHaveClass("closed")
+    expect(container.querySelector(".filter-sidebar")).toHaveClass(
+      "filter-sidebar-default-width"
+    )
+  })
+
   it("Search : should resize sidebar by pointer events on desktop", async () => {
     const onChangeFilterSidebarWidth = jest.fn()
     const {container} = renderSearch({onChangeFilterSidebarWidth})
