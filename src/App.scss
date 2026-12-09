@@ -243,6 +243,7 @@ a:not(:hover) {
   .filter-sidebar.closed {
     min-width: 0;
     width: 0;
+    flex: 0 0 0;
   }
 }
 
