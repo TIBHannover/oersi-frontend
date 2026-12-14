@@ -171,6 +171,12 @@ a:not(:hover) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 0.5rem;
 }
+@include media-breakpoint-up(xl) {
+  .search-result-grid.search-result-grid-compact {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 360px));
+    justify-content: start;
+  }
+}
 .search-result-grid-item {
   min-width: 0;
 }
