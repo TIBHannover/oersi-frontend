@@ -19,7 +19,12 @@ const SearchResultList = () => {
   })
   return (
     <>
-      <div className="search-result-grid">
+      <div
+        className={
+          "search-result-grid" +
+          (items.length <= 2 ? " search-result-grid-compact" : "")
+        }
+      >
         {items.map((item) => (
           <div className="search-result-grid-item" key={item.objectID}>
             <Card {...item} _id={item.objectID} />
