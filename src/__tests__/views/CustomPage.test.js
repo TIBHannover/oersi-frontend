@@ -6,7 +6,7 @@ import {act, render, screen, waitFor} from "@testing-library/react"
 jest.mock("react-markdown", () => ({
   __esModule: true,
   default: (props) => <>{props.children}</>,
-}))
+}), {virtual: true})
 
 const CustomPage = require("../../views/CustomPage").default
 
