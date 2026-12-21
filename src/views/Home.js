@@ -129,7 +129,11 @@ const Feature = (props) => {
         {links.map((link) => (
           <Button
             key={link.labelKey}
-            href={getValueForCurrentLanguage((lng) => link.url[lng], i18n)}
+            href={getValueForCurrentLanguage(
+              (lng) => link.url[lng],
+              i18n.resolvedLanguage,
+              i18n.languages
+            )}
           >
             {t(labelKey + "." + link.labelKey)}
           </Button>

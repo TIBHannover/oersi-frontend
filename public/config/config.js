@@ -144,6 +144,14 @@ window["runTimeConfig"] = {
       HOME_PAGE: true, // feature toggle: use landing page
       CONTACT_PAGE: true, // feature toggle: use contact page
     },
+    CUSTOM_PAGES: [
+      // Array of custom pages - each page has a route and language-specific markdown URLs
+      // Example:
+      // {
+      //   route: "/pages/privacy",
+      //   markdownUrl: {de: "/pages/privacy.de.md", en: "/pages/privacy.en.md"}
+      // },
+    ],
     homePage: {
       features: [
         {

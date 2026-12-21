@@ -151,19 +151,24 @@ export function getLicenseLabel(license) {
 /**
  * Get the value for the current selected language
  * @param loaderFunction the function that determines the value for a specific language (language code as argument)
- * @param i18n language configuration
+ * @param i18nResolvedLanguage
+ * @param i18nLanguages
  * @returns the value for the current selected language
  */
-export function getValueForCurrentLanguage(loaderFunction, i18n) {
+export function getValueForCurrentLanguage(
+  loaderFunction,
+  i18nResolvedLanguage,
+  i18nLanguages
+) {
   let languages
-  let resolvedLanguage = i18n.resolvedLanguage
+  let resolvedLanguage = i18nResolvedLanguage
   if (resolvedLanguage) {
     languages = [
       resolvedLanguage,
-      ...i18n.languages.filter((item) => item !== resolvedLanguage),
+      ...i18nLanguages.filter((item) => item !== resolvedLanguage),
     ]
   } else {
-    languages = i18n.languages
+    languages = i18nLanguages
   }
   let value = null
   for (let language of languages) {
@@ -205,7 +210,11 @@ function getValueOfMultilingualField(value, fieldOption, i18n) {
     return value
   }
   const loader = (e) => {
-    let result = getValueForCurrentLanguage((lng) => singleValueLoader(e, lng), i18n)
+    let result = getValueForCurrentLanguage(
+      (lng) => singleValueLoader(e, lng),
+      i18n.resolvedLanguage,
+      i18n.languages
+    )
     return result === undefined ? defaultValueLoader(e) : result
   }
   if (containsMultipleValues) {
