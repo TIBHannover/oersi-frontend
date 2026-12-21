@@ -57,7 +57,7 @@ const CustomPage = ({markdownUrl}) => {
       }
     }
 
-    loadContent()
+    void loadContent()
     return () => controller.abort()
   }, [markdownUrlForLanguage])
 

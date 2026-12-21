@@ -3,10 +3,14 @@ import i18next from "i18next"
 import {I18nextProvider, initReactI18next} from "react-i18next"
 import {act, render, screen, waitFor} from "@testing-library/react"
 
-jest.mock("react-markdown", () => ({
-  __esModule: true,
-  default: (props) => <>{props.children}</>,
-}), {virtual: true})
+jest.mock(
+  "react-markdown",
+  () => ({
+    __esModule: true,
+    default: (props) => <>{props.children}</>,
+  }),
+  {virtual: true}
+)
 
 const CustomPage = require("../../views/CustomPage").default
 
@@ -57,7 +61,7 @@ describe("CustomPage", () => {
     )
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1))
     expect(global.fetch.mock.calls[0][0]).toBe("/about.en.md")
-    await waitFor(() => expect(screen.getByText(/markdown/)).toBeInTheDocument())
+    expect(await screen.findByText(/markdown/)).toBeInTheDocument()
   })
 
   it("shows loading indicator while markdown is loading", async () => {
@@ -78,7 +82,7 @@ describe("CustomPage", () => {
 
     resolveFetch(createFetchResponse({text: "# loaded"}))
 
-    await waitFor(() => expect(screen.getByText(/loaded/)).toBeInTheDocument())
+    expect(await screen.findByText(/loaded/)).toBeInTheDocument()
   })
 
   it("falls back to fallback language URL", async () => {
@@ -121,7 +125,7 @@ describe("CustomPage", () => {
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1))
     expect(global.fetch.mock.calls[0][0]).toBe("/about.de.md")
-    await waitFor(() => expect(screen.getByText(/deutsch/)).toBeInTheDocument())
+    expect(await screen.findByText(/deutsch/)).toBeInTheDocument()
   })
 
   it("shows an error when resolved markdown URL returns html", async () => {
@@ -141,11 +145,9 @@ describe("CustomPage", () => {
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1))
     expect(global.fetch.mock.calls[0][0]).toBe("/about.en.md")
-    await waitFor(() =>
-      expect(
-        screen.getByText("No valid markdown response available.")
-      ).toBeInTheDocument()
-    )
+    expect(
+      await screen.findByText("No valid markdown response available.")
+    ).toBeInTheDocument()
     expect(screen.getByLabelText("error-message")).toBeInTheDocument()
   })
 
@@ -173,9 +175,7 @@ describe("CustomPage", () => {
       </I18nextProvider>
     )
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1))
-    await waitFor(() =>
-      expect(screen.getByLabelText("error-message")).toBeInTheDocument()
-    )
+    expect(await screen.findByLabelText("error-message")).toBeInTheDocument()
     expect(screen.getByText("404")).toBeInTheDocument()
     expect(
       screen.getByText("The page you are looking for was not found.")
