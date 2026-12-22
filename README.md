@@ -258,6 +258,16 @@ You can override the existing default logos in the public folder. In this case, 
 
 It is also possible to use custom urls for the logo in the header. You may use different versions for dark-mode and also for small screen sizes. This way you could use svg-logos for example. To configure this feature, please adjust `HEADER_LOGO_URL` in `config.js`.  
 
+## Custom Pages
+
+Configure custom markdown pages via `GENERAL_CONFIGURATION.CUSTOM_PAGES` in `public/config/config.js`.
+Each entry must contain a `route` and `markdownUrl`.
+
+`markdownUrl` must be an object with language codes as keys (for example `{de: "/about.de.md", en: "/about.en.md"}`).
+
+The custom page view resolves the URL based on the currently selected language and language fallbacks.
+If the resolved URL responds with HTML (for example a default app page instead of markdown), it is treated as invalid and an error is shown immediately.
+
 ## Footer
 
 Configure the footer content via `footer` in `config.js` and define your links there.

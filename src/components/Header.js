@@ -42,7 +42,11 @@ const Header = (props) => {
 
   const additionalNavItems =
     frontendConfig.ADDITIONAL_NAV_LINKS?.map((item) =>
-      getValueForCurrentLanguage((lng) => item[lng], i18n)
+      getValueForCurrentLanguage(
+        (lng) => item[lng],
+        i18n.resolvedLanguage,
+        i18n.languages
+      )
     ) || []
   function getLogoUrl(dark = false, small = false) {
     if (frontendConfig.HEADER_LOGO_URL) {

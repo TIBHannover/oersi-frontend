@@ -73,7 +73,11 @@ function getValueFromMultilingualField(field, i18n) {
   if (typeof field === "string") {
     return field
   }
-  return getValueForCurrentLanguage((lng) => field[lng], i18n)
+  return getValueForCurrentLanguage(
+    (lng) => field[lng],
+    i18n.resolvedLanguage,
+    i18n.languages
+  )
 }
 
 const Logo = ({src, alt, href, width, height}) => {

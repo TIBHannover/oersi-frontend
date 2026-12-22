@@ -16,6 +16,7 @@ import ArrowLeftShortIcon from "./components/icons/ArrowLeftShortIcon"
 import {concatPaths} from "./helpers/helpers"
 
 const Contact = lazy(() => import("./views/Contact"))
+const CustomPage = lazy(() => import("./views/./CustomPage"))
 const Home = lazy(() => import("./views/Home"))
 const ResourceDetails = lazy(() => import("./views/ResourceDetails"))
 
@@ -39,6 +40,7 @@ const App = (props) => {
   const {t} = useTranslation()
   const frontendConfig = React.useContext(SearchIndexFrontendConfigContext)
   const {ANALYTICS_MATOMO_TRACKING, ANALYTICS_MATOMO_CONTAINER_URL} = frontendConfig
+  const customPages = frontendConfig?.CUSTOM_PAGES || []
   const location = useLocation()
   const canonicalUrl = concatPaths(
     frontendConfig.PUBLIC_URL,
@@ -119,6 +121,13 @@ const App = (props) => {
             {frontendConfig.FEATURES.CONTACT_PAGE && (
               <Route path={frontendConfig.routes.CONTACT} element={<Contact />} />
             )}
+            {customPages.map((page) => (
+              <Route
+                key={page.route}
+                path={page.route}
+                element={<CustomPage markdownUrl={page.markdownUrl} />}
+              />
+            ))}
             <Route
               path={concatPaths(
                 frontendConfig.routes.DETAILS_BASE,
