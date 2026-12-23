@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@searchkit/api": "^4.14.1",
-    "@searchkit/instantsearch-client": "^4.14.2",
+    "@searchkit/instantsearch-client": "^4.16.0-oersi.1",
     "bootstrap": "^5.3.9",
     "html-react-parser": "^5.2.17",
     "i18next": "^27.1.5",
